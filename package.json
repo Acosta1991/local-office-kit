@@ -1,0 +1,22 @@
+{
+  "name": "local-office-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Privacy-first collection of local-LLM micro-apps for daily office tasks.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "pnpm --filter @lok/shell dev",
+    "build": "pnpm --filter @lok/shell build",
+    "typecheck": "pnpm --recursive --if-present run typecheck",
+    "runtime:dev": "cargo run --manifest-path apps/runtime/Cargo.toml",
+    "runtime:build": "cargo build --release --manifest-path apps/runtime/Cargo.toml"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "js-yaml": "^4.1.1"
+  }
+}

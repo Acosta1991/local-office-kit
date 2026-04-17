@@ -1,0 +1,248 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  color: #1a1a1a;
+  background: #fafafa;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+}
+
+.chat-header {
+  padding: 1rem 1.25rem;
+  font-weight: 600;
+  font-size: 15px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+}
+
+.msg {
+  margin-bottom: 0.9rem;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.msg strong {
+  text-transform: capitalize;
+  margin-right: 0.35rem;
+}
+
+.msg-user {
+  color: #0066cc;
+}
+
+.msg-assistant {
+  color: #1a1a1a;
+}
+
+.msg-pending {
+  color: #888;
+  font-style: italic;
+}
+
+.chat-input-resize-handle {
+  height: 6px;
+  cursor: row-resize;
+  background: transparent;
+  border-top: 1px solid #e5e5e5;
+  flex-shrink: 0;
+}
+
+.chat-input-resize-handle:hover {
+  background: #eff6ff;
+}
+
+.chat-input {
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 1rem;
+  gap: 0.5rem;
+  min-height: 80px;
+}
+
+.chat-input input,
+.chat-textarea {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  line-height: 1.45;
+  box-sizing: border-box;
+}
+
+.chat-textarea {
+  resize: none;
+  overflow-y: auto;
+  min-height: 56px;
+  max-height: 160px;
+}
+
+.chat-input input:focus,
+.chat-textarea:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.1);
+}
+
+.chat-input button {
+  align-self: flex-end;
+}
+
+.chat-input button {
+  padding: 0.55rem 1.1rem;
+  background: #0066cc;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.chat-input button:hover:not(:disabled) {
+  background: #0052a3;
+}
+
+.chat-input button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* -----------------------------------------------------------------------
+   Home / tool catalog
+   ----------------------------------------------------------------------- */
+
+.home {
+  padding: 3rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.home-header h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.home-header .tagline {
+  color: #666;
+  margin: 0 0 2.5rem 0;
+  font-size: 15px;
+  max-width: 580px;
+  line-height: 1.55;
+}
+
+.tool-catalog h2 {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #888;
+  margin: 1.5rem 0 1rem 0;
+  font-weight: 600;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.tool-card {
+  position: relative;
+  display: block;
+  padding: 1.4rem 1.4rem 1.2rem;
+  background: #ffffff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.tool-card:hover {
+  border-color: #0066cc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.08);
+}
+
+.tool-card h3 {
+  margin: 0.25rem 0 0.5rem 0;
+  font-size: 16px;
+  color: #1a1a1a;
+}
+
+.tool-card p {
+  margin: 0;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.tool-card .tool-meta {
+  margin-top: 1rem;
+  color: #999;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.tool-status {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 10px;
+  letter-spacing: 0.06em;
+}
+
+.tool-status[data-status='stable'] {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.tool-status[data-status='beta'] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.tool-status[data-status='wip'] {
+  background: #e0e7ff;
+  color: #4338ca;
+}

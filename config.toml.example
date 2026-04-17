@@ -1,0 +1,40 @@
+# Local Office Kit runtime configuration.
+#
+# Copy this file to `config.toml` next to the runtime binary to override the
+# defaults. Every path is resolved relative to the runtime's own folder.
+
+[server]
+host = "127.0.0.1"
+port = 51820
+
+[llm]
+# Path to the llama-server binary (from llama.cpp releases).
+# If omitted, the runtime picks the correct subdir for the current OS/arch:
+#   bin/win-x64/llama-server.exe
+#   bin/mac-arm64/llama-server
+#   bin/mac-x64/llama-server
+#   bin/linux-x64/llama-server
+# binary = "bin/win-x64/llama-server.exe"
+
+# Path to the GGUF model file.
+# Supported models (download with: MODEL=<name> scripts/fetch-llm-backend.sh):
+#   qwen3b  → models/qwen2.5-3b-instruct-q4_k_m.gguf  (~1.9 GB, default)
+#   gemma4  → models/gemma-4-e4b-it-q4_k_m.gguf        (~5.3 GB, recommended)
+model = "models/gemma-4-e4b-it-q4_k_m.gguf"
+
+# Loopback-only port used for the llama-server subprocess. The runtime
+# proxies /api/llm → this port so tools never talk to llama-server directly.
+internal_port = 51821
+
+# Context window size passed to llama-server.
+context_size = 8192
+
+# Number of CPU threads for inference. 0 = auto-detect from available cores.
+threads = 0
+
+[paths]
+# Where tools save user documents. Created on first run if missing.
+data_dir = "data"
+
+# Where the built frontend assets live. `pnpm build` writes here.
+web_dir = "web"

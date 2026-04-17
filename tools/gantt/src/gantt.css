@@ -1,0 +1,963 @@
+/* Gantt-tool-scoped styles. Imported from GanttTool.tsx so they only ship
+   with the tool itself, not the shell. */
+
+.gantt-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #eef1f5;
+  padding: 12px;
+  gap: 10px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.gantt-card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  background: #ffffff;
+  border: 1px solid #e0e3e8;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+}
+
+/* -- canvas wrapper -------------------------------------------------------- */
+
+.gantt-canvas-wrap {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  overflow: auto;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.gantt-canvas-wrap > svg {
+  flex-shrink: 0;
+  display: block;
+}
+
+.gantt-canvas-wrap::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+.gantt-canvas-wrap::-webkit-scrollbar-track {
+  background: #f1f3f5;
+}
+.gantt-canvas-wrap::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 6px;
+  border: 2px solid #f1f3f5;
+}
+.gantt-canvas-wrap::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+.gantt-canvas-wrap::-webkit-scrollbar-corner {
+  background: #f1f3f5;
+}
+
+/* -- editable table (left pane) -------------------------------------------- */
+
+.gantt-table {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: max-content;
+  background: #ffffff;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  border-right: 2px solid #e5e5e5;
+  box-shadow: 4px 0 8px -6px rgba(0, 0, 0, 0.08);
+}
+
+.gantt-table-header {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid #e5e5e5;
+  background: #f8fafc;
+  font-size: 11px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.gantt-table-body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Rows are top-aligned so multi-line task names extend downward rather than
+   pushing everything else out of vertical centre. The SVG timeline aligns
+   its bars to the first line via the same BAR_INSET_TOP constant. */
+.gantt-row {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid #eef0f3;
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  box-sizing: border-box;
+}
+
+/* Zebra striping — alternating light/slightly darker rows for readability */
+.gantt-row:nth-child(odd) {
+  background: #ffffff;
+}
+.gantt-row:nth-child(even) {
+  background: #f8f9fb;
+}
+
+.gantt-row.is-parent .name-textarea {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.gantt-milestones-row {
+  background: #f8fafc !important;
+  border-bottom: 1.5px solid #e2e8f0;
+  align-items: center;
+}
+
+.milestones-row-label {
+  font-weight: 600;
+  color: #475569;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.col {
+  display: flex;
+  align-items: flex-start;
+  padding: 0 0.3rem;
+  flex-shrink: 0;
+}
+
+.col-grip {
+  width: 22px;
+  justify-content: center;
+  cursor: grab;
+  color: #cbd5e1;
+  font-size: 11px;
+  letter-spacing: -1px;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.col-grip:active {
+  cursor: grabbing;
+  color: #64748b;
+}
+
+/* Add-row at the bottom of the table */
+.gantt-add-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #e5e5e5;
+}
+
+.gantt-add-row button {
+  padding: 5px 14px;
+  font-size: 12px;
+  border: 1px dashed #cbd5e1;
+  background: transparent;
+  color: #64748b;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gantt-add-row button:hover {
+  border-color: #0066cc;
+  color: #0066cc;
+  background: #eff6ff;
+}
+
+.gantt-row.drag-over {
+  border-top: 2px solid #0066cc !important;
+  background: #eff6ff !important;
+}
+
+/* Column resize handle — appears on the right edge of each header cell */
+.col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  width: 5px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.col-resize-handle:hover {
+  background: #0066cc;
+  opacity: 0.3;
+}
+
+/* Make header cells positionable for the resize handle */
+.gantt-table-header .col {
+  position: relative;
+}
+
+.col-name {
+  width: 260px;
+  padding-right: 0;
+}
+.col-assignee {
+  width: 120px;
+}
+.col-actions {
+  width: 30px;
+  justify-content: center;
+  align-items: center;
+  align-self: stretch;
+  padding-top: 4px;
+}
+
+.col input,
+.col textarea {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: inherit;
+  color: #1a1a1a;
+  outline: none;
+}
+
+.col input::placeholder,
+.col textarea::placeholder {
+  color: #cbd5e1;
+}
+
+.col input:hover,
+.col textarea:hover {
+  border-color: #e5e5e5;
+}
+
+.col input:focus,
+.col textarea:focus {
+  border-color: #0066cc;
+  background: #ffffff;
+}
+
+/* Auto-resizing multi-line task name */
+.name-textarea {
+  resize: none;
+  overflow: hidden;
+  line-height: 1.35;
+  min-height: 24px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.parent-icon {
+  margin-right: 4px;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.row-delete {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px 6px;
+  border-radius: 3px;
+  font-family: inherit;
+}
+
+.row-delete:hover {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* -- toolbar --------------------------------------------------------------- */
+
+.gantt-toolbar {
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.gantt-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.25rem;
+  gap: 1rem;
+}
+
+.gantt-header-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gantt-header-info h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-header-file {
+  font-size: 11px;
+  color: #999;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin-top: 2px;
+}
+
+.gantt-header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.gantt-header-actions button {
+  padding: 0.45rem 0.9rem;
+  font-size: 12px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #333;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gantt-header-actions button:hover {
+  background: #f5f5f5;
+  border-color: #b0b0b0;
+}
+
+.gantt-header-actions button.primary {
+  background: #0066cc;
+  color: #ffffff;
+  border-color: #0066cc;
+}
+
+.gantt-header-actions button.primary:hover {
+  background: #0052a3;
+  border-color: #0052a3;
+}
+
+.gantt-open-wrap {
+  position: relative;
+}
+
+.gantt-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  min-width: 240px;
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 10;
+  padding: 4px;
+}
+
+.gantt-menu-empty {
+  padding: 0.85rem;
+  color: #999;
+  font-size: 12px;
+  text-align: center;
+}
+
+.gantt-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #333;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gantt-menu-item:hover {
+  background: #f1f3f5;
+}
+
+.gantt-header-status {
+  padding: 0.35rem 0.5rem;
+  font-size: 11px;
+  background: #d1fae5;
+  color: #047857;
+  border-radius: 5px;
+  margin: 0 0.25rem;
+}
+
+.gantt-header-status[data-type='err'] {
+  background: #fecaca;
+  color: #b91c1c;
+}
+
+/* -- sub-toolbar (scale, font, columns, milestones, export) ---------------- */
+
+.gantt-subtoolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  row-gap: 0.5rem;
+  padding: 0.4rem 0.25rem;
+}
+
+.menu-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 4px 0;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.control-label {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.control-value {
+  font-size: 11px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+}
+
+.seg-control {
+  display: inline-flex;
+  border: 1px solid #d4d4d4;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.seg-control button {
+  padding: 0.32rem 0.7rem;
+  font-size: 11px;
+  border: none;
+  border-left: 1px solid #e5e5e5;
+  background: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  color: #555;
+  text-transform: capitalize;
+}
+
+.seg-control button:first-child {
+  border-left: none;
+}
+
+.seg-control button:hover {
+  background: #f5f5f5;
+}
+
+.seg-control button.active {
+  background: #0066cc;
+  color: #ffffff;
+}
+
+.columns-wrap,
+.ms-nav-wrap {
+  position: relative;
+}
+
+.columns-trigger {
+  padding: 0.32rem 0.7rem;
+  font-size: 11px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #555;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.columns-trigger:hover {
+  background: #f5f5f5;
+}
+
+.columns-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  min-width: 160px;
+  z-index: 10;
+  padding: 6px;
+}
+
+.columns-menu label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: #333;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.columns-menu label:hover {
+  background: #f1f3f5;
+}
+
+.columns-menu input[type='checkbox'] {
+  cursor: pointer;
+  margin: 0;
+}
+
+.ms-nav-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  min-width: 280px;
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 10;
+  padding: 4px;
+}
+
+.ms-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  color: #1a1a1a;
+}
+
+.ms-nav-item:hover {
+  background: #f1f3f5;
+}
+
+.ms-nav-item .diamond {
+  font-size: 14px;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.ms-nav-item .label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ms-nav-item .meta {
+  flex-shrink: 0;
+  color: #94a3b8;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.add-btn {
+  padding: 0.4rem 0.85rem;
+  font-size: 11px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #0066cc;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.add-btn:hover {
+  background: #eff6ff;
+  border-color: #0066cc;
+}
+
+.export-btn {
+  margin-left: auto;
+  padding: 0.4rem 0.85rem;
+  font-size: 11px;
+  border: 1px solid #d4d4d4;
+  background: #ffffff;
+  color: #333;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.export-btn:hover {
+  background: #f5f5f5;
+  border-color: #b0b0b0;
+}
+
+.export-go-btn {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  background: #0066cc;
+  color: #ffffff;
+  border: none;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+.export-go-btn:hover:not(:disabled) {
+  background: #0052a3;
+}
+
+.export-go-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* -- range expand handles (ThinkCell-style, sticky to viewport edges) ----- */
+
+.range-handle {
+  position: sticky;
+  width: 20px;
+  flex-shrink: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition: background 0.15s;
+  user-select: none;
+  margin: 0 -20px; /* overlap the content so they don't add width */
+}
+
+.range-handle-left {
+  cursor: w-resize;
+  background: linear-gradient(to right, #e8ecf1 60%, transparent);
+  border-right: 1px solid #dde1e7;
+  margin-right: -20px;
+  margin-left: 0;
+}
+
+.range-handle-right {
+  right: 0;
+  cursor: e-resize;
+  background: linear-gradient(to left, #e8ecf1 60%, transparent);
+  border-left: 1px solid #dde1e7;
+  margin-left: -20px;
+  margin-right: 0;
+}
+
+.range-handle:hover {
+  background: #d0d9e4;
+}
+
+.range-arrow {
+  font-size: 18px;
+  color: #94a3b8;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.range-handle:hover .range-arrow {
+  color: #475569;
+}
+
+/* -- canvas overlays: drag tooltip + right-click context menu -------------- */
+
+.gantt-drag-tooltip {
+  position: fixed;
+  background: #1e293b;
+  color: #ffffff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.gantt-context-menu {
+  position: fixed;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  min-width: 220px;
+  padding: 4px;
+  z-index: 100;
+}
+
+.gantt-context-menu .context-menu-header {
+  padding: 8px 10px 6px 10px;
+  font-size: 12px;
+  color: #1a1a1a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid #f1f3f5;
+  margin-bottom: 4px;
+}
+
+.gantt-context-menu .context-row-label {
+  display: block;
+  margin-top: 3px;
+  color: #94a3b8;
+  font-size: 10px;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.gantt-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #1a1a1a;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gantt-context-menu button:hover {
+  background: #eff6ff;
+  color: #0066cc;
+}
+
+.gantt-context-menu .ctx-icon {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* -- edit popover (ThinkCell-style right-click on bar/diamond) ------------- */
+
+.gantt-edit-popover {
+  position: fixed;
+  background: #ffffff;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.18);
+  min-width: 260px;
+  max-width: 320px;
+  padding: 12px;
+  z-index: 200;
+}
+
+.gantt-edit-popover .popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #f1f3f5;
+}
+
+.gantt-edit-popover .popover-id {
+  font-size: 10px;
+  color: #94a3b8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.gantt-edit-popover .popover-type {
+  font-size: 10px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.gantt-edit-popover label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #333;
+}
+
+.gantt-edit-popover label > span:first-child {
+  flex-shrink: 0;
+  min-width: 56px;
+  padding-top: 5px;
+  font-size: 11px;
+  color: #64748b;
+  text-align: right;
+}
+
+.gantt-edit-popover input[type='text'],
+.gantt-edit-popover input[type='date'],
+.gantt-edit-popover .popover-textarea {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  color: #1a1a1a;
+  outline: none;
+}
+
+.gantt-edit-popover .popover-textarea {
+  resize: vertical;
+  min-height: 36px;
+  line-height: 1.35;
+}
+
+.gantt-edit-popover input:focus,
+.gantt-edit-popover .popover-textarea:focus {
+  border-color: #0066cc;
+}
+
+.gantt-edit-popover input[type='color'] {
+  width: 40px;
+  height: 28px;
+  padding: 2px;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.gantt-edit-popover .popover-select {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #d4d4d4;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+  color: #1a1a1a;
+  outline: none;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.gantt-edit-popover .popover-select:focus {
+  border-color: #0066cc;
+}
+
+.gantt-edit-popover .popover-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.gantt-edit-popover .popover-range input[type='range'] {
+  flex: 1;
+  cursor: pointer;
+}
+
+.gantt-edit-popover .range-value {
+  font-size: 11px;
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+  min-width: 28px;
+}
+
+.gantt-edit-popover .popover-divider {
+  height: 1px;
+  background: #f1f3f5;
+  margin: 8px 0;
+}
+
+.gantt-edit-popover .popover-delete {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 6px 8px;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #dc2626;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gantt-edit-popover .popover-delete:hover {
+  background: #fef2f2;
+}
+
+/* -- agent trace ----------------------------------------------------------- */
+
+.msg-trace {
+  margin: 0.5rem 0 0 0;
+  padding: 0.5rem 0.75rem;
+  list-style: none;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.msg-trace li {
+  margin: 0;
+  padding: 1px 0;
+}
+
+.msg-trace code {
+  display: inline-block;
+  background: #e0e7ff;
+  color: #4338ca;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin-right: 6px;
+  font-size: 10px;
+}

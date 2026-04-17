@@ -1,0 +1,863 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Gantt Agent — Automated Test Matrix
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# Each test case has:
+#   id            — unique identifier
+#   category      — grouping for reporting
+#   lang          — "es" | "en"
+#   prompt        — what the user says
+#   expected_tools — array of { name, args_contain } (partial match on args)
+#     OR
+#   expected_behavior — string describing what we expect (for conversational tests)
+#   min_tool_calls / max_tool_calls — optional bounds on total tool calls
+#
+# The sample GanttDoc used for evaluation is the "Website relaunch" document
+# from sample.ts with tasks: t_discovery, t_design, t_wireframes, t_mockups,
+# t_content, t_dev, t_qa, t_launch; milestones: m_kickoff, m_design_signoff,
+# m_launch, m_alpha, m_beta; vline: vl_code_freeze.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. TASK MANAGEMENT (20 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: task-add-en
+  category: task-management
+  lang: en
+  prompt: "Add a task called 'Database Migration' from 2026-05-01 to 2026-05-20"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Database Migration"
+        start: "2026-05-01"
+        end: "2026-05-20"
+
+- id: task-add-es
+  category: task-management
+  lang: es
+  prompt: "Agrega una tarea llamada 'Migración de base de datos' del 2026-05-01 al 2026-05-20"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Migración de base de datos"
+        start: "2026-05-01"
+        end: "2026-05-20"
+
+- id: task-create-en
+  category: task-management
+  lang: en
+  prompt: "Create a new task: Security Audit, starting June 1 2026, ending June 15 2026"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Security Audit"
+        start: "2026-06-01"
+        end: "2026-06-15"
+
+- id: task-nueva-es
+  category: task-management
+  lang: es
+  prompt: "Nueva tarea: Auditoría de seguridad, del 1 de junio al 15 de junio de 2026"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Auditoría de seguridad"
+        start: "2026-06-01"
+        end: "2026-06-15"
+
+- id: task-add-color-en
+  category: task-management
+  lang: en
+  prompt: "Add a task 'Performance Testing' from 2026-06-10 to 2026-06-25 in red (#ef4444)"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Performance Testing"
+        start: "2026-06-10"
+        end: "2026-06-25"
+        color: "#ef4444"
+
+- id: task-add-color-es
+  category: task-management
+  lang: es
+  prompt: "Crea una actividad 'Pruebas de rendimiento' del 2026-06-10 al 2026-06-25 con color rojo #ef4444"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Pruebas de rendimiento"
+        color: "#ef4444"
+
+- id: task-add-assignee-en
+  category: task-management
+  lang: en
+  prompt: "Add task 'API Documentation' from May 20 to June 5 2026, assign it to Sarah"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "API Documentation"
+        assignee: "Sarah"
+
+- id: task-add-nested-en
+  category: task-management
+  lang: en
+  prompt: "Add a task 'Responsive Design' from 2026-04-28 to 2026-05-10 under the Design phase group (t_design)"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Responsive Design"
+        parentId: "t_design"
+
+- id: task-add-nested-es
+  category: task-management
+  lang: es
+  prompt: "Agrega una tarea 'Diseño Responsive' del 2026-04-28 al 2026-05-10 dentro del grupo Design phase (t_design)"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Diseño Responsive"
+        parentId: "t_design"
+
+- id: task-update-name-en
+  category: task-management
+  lang: en
+  prompt: "Rename the Discovery task (t_discovery) to 'Research & Discovery'"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_discovery"
+        name: "Research & Discovery"
+
+- id: task-update-name-es
+  category: task-management
+  lang: es
+  prompt: "Cambia el nombre de la tarea Discovery (t_discovery) a 'Investigación y Descubrimiento'"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_discovery"
+        name: "Investigación y Descubrimiento"
+
+- id: task-update-dates-en
+  category: task-management
+  lang: en
+  prompt: "Move Development (t_dev) to start on 2026-05-20 and end on 2026-07-10"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_dev"
+        start: "2026-05-20"
+        end: "2026-07-10"
+
+- id: task-update-assignee-es
+  category: task-management
+  lang: es
+  prompt: "Asigna la tarea QA & UAT (t_qa) a 'Equipo de Testing'"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_qa"
+        assignee: "Equipo de Testing"
+
+- id: task-update-kind-en
+  category: task-management
+  lang: en
+  prompt: "Convert Development (t_dev) into a group/cluster"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_dev"
+        kind: "group"
+
+- id: task-remove-en
+  category: task-management
+  lang: en
+  prompt: "Remove the Launch prep task (t_launch)"
+  expected_tools:
+    - name: remove_task
+      args_contain:
+        id: "t_launch"
+
+- id: task-remove-es
+  category: task-management
+  lang: es
+  prompt: "Elimina la tarea Launch prep (t_launch)"
+  expected_tools:
+    - name: remove_task
+      args_contain:
+        id: "t_launch"
+
+- id: task-add-group-en
+  category: task-management
+  lang: en
+  prompt: "Create a new group called 'Backend Services' from 2026-05-15 to 2026-06-30"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Backend Services"
+        kind: "group"
+        start: "2026-05-15"
+        end: "2026-06-30"
+
+- id: task-add-group-es
+  category: task-management
+  lang: es
+  prompt: "Crea un nuevo grupo llamado 'Servicios Backend' del 2026-05-15 al 2026-06-30"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Servicios Backend"
+        kind: "group"
+
+- id: task-add-segment-en
+  category: task-management
+  lang: en
+  prompt: "Add an extra segment to Development (t_dev) from 2026-07-10 to 2026-07-20"
+  expected_tools:
+    - name: add_task_segment
+      args_contain:
+        taskId: "t_dev"
+        start: "2026-07-10"
+        end: "2026-07-20"
+
+- id: task-remove-segment-en
+  category: task-management
+  lang: en
+  prompt: "Remove the polish segment (s_content_polish) from the Content task (t_content)"
+  expected_tools:
+    - name: remove_task_segment
+      args_contain:
+        taskId: "t_content"
+        segmentId: "s_content_polish"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. MILESTONES (10 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: milestone-add-global-en
+  category: milestones
+  lang: en
+  prompt: "Add a milestone called 'Sprint 1 Complete' on 2026-05-30"
+  expected_tools:
+    - name: add_milestone
+      args_contain:
+        label: "Sprint 1 Complete"
+        date: "2026-05-30"
+
+- id: milestone-add-global-es
+  category: milestones
+  lang: es
+  prompt: "Agrega un hito llamado 'Sprint 1 Completado' el 2026-05-30"
+  expected_tools:
+    - name: add_milestone
+      args_contain:
+        label: "Sprint 1 Completado"
+        date: "2026-05-30"
+
+- id: milestone-add-row-en
+  category: milestones
+  lang: en
+  prompt: "Add a milestone 'Code Review' on 2026-06-15 on the Development row (t_dev)"
+  expected_tools:
+    - name: add_milestone
+      args_contain:
+        label: "Code Review"
+        date: "2026-06-15"
+        taskId: "t_dev"
+
+- id: milestone-add-row-es
+  category: milestones
+  lang: es
+  prompt: "Pon un hito 'Revisión de código' el 2026-06-15 en la fila de Development (t_dev)"
+  expected_tools:
+    - name: add_milestone
+      args_contain:
+        label: "Revisión de código"
+        date: "2026-06-15"
+        taskId: "t_dev"
+
+- id: milestone-update-label-en
+  category: milestones
+  lang: en
+  prompt: "Rename the Kickoff milestone (m_kickoff) to 'Project Kickoff'"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_kickoff"
+        label: "Project Kickoff"
+
+- id: milestone-update-color-es
+  category: milestones
+  lang: es
+  prompt: "Cambia el color del hito Design sign-off (m_design_signoff) a morado #8b5cf6"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_design_signoff"
+        color: "#8b5cf6"
+
+- id: milestone-update-size-en
+  category: milestones
+  lang: en
+  prompt: "Make the Go live milestone (m_launch) bigger, set size to 14"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_launch"
+        size: 14
+
+- id: milestone-update-date-en
+  category: milestones
+  lang: en
+  prompt: "Move the Alpha release milestone (m_alpha) to 2026-06-10"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_alpha"
+        date: "2026-06-10"
+
+- id: milestone-remove-en
+  category: milestones
+  lang: en
+  prompt: "Remove the Beta release milestone (m_beta)"
+  expected_tools:
+    - name: remove_milestone
+      args_contain:
+        id: "m_beta"
+
+- id: milestone-move-row-es
+  category: milestones
+  lang: es
+  prompt: "Mueve el hito Alpha release (m_alpha) a la fila de QA & UAT (t_qa)"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_alpha"
+        taskId: "t_qa"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. VERTICAL LINES (8 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: vline-add-en
+  category: vlines
+  lang: en
+  prompt: "Add a vertical line on 2026-07-01 labeled 'Deadline' in red (#ef4444)"
+  expected_tools:
+    - name: add_vline
+      args_contain:
+        date: "2026-07-01"
+        label: "Deadline"
+        color: "#ef4444"
+
+- id: vline-add-es
+  category: vlines
+  lang: es
+  prompt: "Agrega una línea vertical el 2026-07-01 con etiqueta 'Fecha límite' en rojo #ef4444"
+  expected_tools:
+    - name: add_vline
+      args_contain:
+        date: "2026-07-01"
+        label: "Fecha límite"
+        color: "#ef4444"
+
+- id: vline-add-dashed-en
+  category: vlines
+  lang: en
+  prompt: "Add a dashed vertical line on 2026-06-01 labeled 'Sprint boundary' in blue #3b82f6"
+  expected_tools:
+    - name: add_vline
+      args_contain:
+        date: "2026-06-01"
+        label: "Sprint boundary"
+        style: "dashed"
+        color: "#3b82f6"
+
+- id: vline-add-dotted-es
+  category: vlines
+  lang: es
+  prompt: "Pon una línea vertical punteada el 2026-05-15 con etiqueta 'Revisión' color gris #94a3b8"
+  expected_tools:
+    - name: add_vline
+      args_contain:
+        date: "2026-05-15"
+        style: "dotted"
+        label: "Revisión"
+
+- id: vline-update-label-en
+  category: vlines
+  lang: en
+  prompt: "Change the Code freeze line (vl_code_freeze) label to 'Hard Code Freeze'"
+  expected_tools:
+    - name: update_vline
+      args_contain:
+        id: "vl_code_freeze"
+        label: "Hard Code Freeze"
+
+- id: vline-update-style-es
+  category: vlines
+  lang: es
+  prompt: "Cambia el estilo de la línea Code freeze (vl_code_freeze) a punteado (dotted)"
+  expected_tools:
+    - name: update_vline
+      args_contain:
+        id: "vl_code_freeze"
+        style: "dotted"
+
+- id: vline-update-color-en
+  category: vlines
+  lang: en
+  prompt: "Change the Code freeze line (vl_code_freeze) color to red #ef4444"
+  expected_tools:
+    - name: update_vline
+      args_contain:
+        id: "vl_code_freeze"
+        color: "#ef4444"
+
+- id: vline-remove-en
+  category: vlines
+  lang: en
+  prompt: "Remove the Code freeze vertical line (vl_code_freeze)"
+  expected_tools:
+    - name: remove_vline
+      args_contain:
+        id: "vl_code_freeze"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. VIEW / CONFIG (12 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: config-scale-days-en
+  category: view-config
+  lang: en
+  prompt: "Switch the timeline to daily view"
+  expected_tools:
+    - name: set_scale
+      args_contain:
+        scale: "days"
+
+- id: config-scale-months-es
+  category: view-config
+  lang: es
+  prompt: "Cambia la escala a meses"
+  expected_tools:
+    - name: set_scale
+      args_contain:
+        scale: "months"
+
+- id: config-scale-years-en
+  category: view-config
+  lang: en
+  prompt: "Show the chart at yearly scale"
+  expected_tools:
+    - name: set_scale
+      args_contain:
+        scale: "years"
+
+- id: config-font-bigger-en
+  category: view-config
+  lang: en
+  prompt: "Make the text bigger"
+  expected_tools:
+    - name: set_font_scale
+      args_contain: {}
+  min_tool_calls: 1
+  max_tool_calls: 1
+
+- id: config-font-smaller-es
+  category: view-config
+  lang: es
+  prompt: "Texto más pequeño por favor"
+  expected_tools:
+    - name: set_font_scale
+      args_contain: {}
+  min_tool_calls: 1
+  max_tool_calls: 1
+
+- id: config-hide-weekends-en
+  category: view-config
+  lang: en
+  prompt: "Hide weekends from the timeline"
+  expected_tools:
+    - name: set_hide_weekends
+      args_contain:
+        hide: true
+
+- id: config-show-weekends-es
+  category: view-config
+  lang: es
+  prompt: "Muestra los fines de semana en la línea de tiempo"
+  expected_tools:
+    - name: set_hide_weekends
+      args_contain:
+        hide: false
+
+- id: config-show-today-en
+  category: view-config
+  lang: en
+  prompt: "Hide the today line"
+  expected_tools:
+    - name: set_show_today
+      args_contain:
+        show: false
+
+- id: config-grid-lines-es
+  category: view-config
+  lang: es
+  prompt: "Oculta las líneas de la cuadrícula"
+  expected_tools:
+    - name: set_show_grid_lines
+      args_contain:
+        show: false
+
+- id: config-header-levels-en
+  category: view-config
+  lang: en
+  prompt: "Show year, month, and day in the header"
+  expected_tools:
+    - name: set_header_levels
+      args_contain:
+        levels: ["year", "month", "day"]
+
+- id: config-hide-columns-en
+  category: view-config
+  lang: en
+  prompt: "Hide the assignee column"
+  expected_tools:
+    - name: set_columns
+      args_contain:
+        hide: ["assignee"]
+
+- id: config-date-range-es
+  category: view-config
+  lang: es
+  prompt: "Cambia el rango del chart de 2026-03-01 a 2026-09-30"
+  expected_tools:
+    - name: set_date_range
+      args_contain:
+        startDate: "2026-03-01"
+        endDate: "2026-09-30"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. STYLE & FORMATTING (10 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: style-color-red-en
+  category: style
+  lang: en
+  prompt: "Make the Development task (t_dev) red"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_dev"
+
+- id: style-color-azul-es
+  category: style
+  lang: es
+  prompt: "Ponle color azul (#3b82f6) a la tarea Discovery (t_discovery)"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_discovery"
+        color: "#3b82f6"
+
+- id: style-color-green-en
+  category: style
+  lang: en
+  prompt: "Change the color of Content (t_content) to green #22c55e"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_content"
+        color: "#22c55e"
+
+- id: style-milestone-color-en
+  category: style
+  lang: en
+  prompt: "Change the Kickoff milestone (m_kickoff) color to gold #eab308"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_kickoff"
+        color: "#eab308"
+
+- id: style-milestone-size-es
+  category: style
+  lang: es
+  prompt: "Haz el hito Go live (m_launch) más pequeño, tamaño 6"
+  expected_tools:
+    - name: update_milestone
+      args_contain:
+        id: "m_launch"
+        size: 6
+
+- id: style-vline-dotted-en
+  category: style
+  lang: en
+  prompt: "Make the Code freeze line (vl_code_freeze) dotted"
+  expected_tools:
+    - name: update_vline
+      args_contain:
+        id: "vl_code_freeze"
+        style: "dotted"
+
+- id: style-vline-solid-es
+  category: style
+  lang: es
+  prompt: "Cambia la línea Code freeze (vl_code_freeze) a estilo sólido"
+  expected_tools:
+    - name: update_vline
+      args_contain:
+        id: "vl_code_freeze"
+        style: "solid"
+
+- id: style-font-large-en
+  category: style
+  lang: en
+  prompt: "Make all text larger, set font scale to 1.4"
+  expected_tools:
+    - name: set_font_scale
+      args_contain:
+        scale: 1.4
+
+- id: style-font-small-es
+  category: style
+  lang: es
+  prompt: "Reduce el tamaño del texto a 0.8"
+  expected_tools:
+    - name: set_font_scale
+      args_contain:
+        scale: 0.8
+
+- id: style-task-color-hex-en
+  category: style
+  lang: en
+  prompt: "Set the QA & UAT task (t_qa) color to purple #8b5cf6"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_qa"
+        color: "#8b5cf6"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. CONVERSATIONAL / MULTI-STEP (15 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: convo-plan-launch-en
+  category: conversational
+  lang: en
+  prompt: "I want to plan a product launch"
+  expected_behavior: "Should ask clarifying questions about the product launch details, NOT immediately create tasks"
+  max_tool_calls: 0
+
+- id: convo-plan-mudanza-es
+  category: conversational
+  lang: es
+  prompt: "Quiero planificar una mudanza de oficina"
+  expected_behavior: "Should ask clarifying questions about the office move, NOT immediately create tasks"
+  max_tool_calls: 0
+
+- id: convo-plan-sprint-en
+  category: conversational
+  lang: en
+  prompt: "Help me set up a sprint planning board"
+  expected_behavior: "Should ask about sprint duration, team, goals before creating tasks"
+  max_tool_calls: 0
+
+- id: convo-plan-evento-es
+  category: conversational
+  lang: es
+  prompt: "Necesito organizar un evento corporativo"
+  expected_behavior: "Should ask clarifying questions about the event before creating tasks"
+  max_tool_calls: 0
+
+- id: convo-multi-add-en
+  category: conversational
+  lang: en
+  prompt: "Add 3 tasks under the Design phase (t_design): Logo Design (Apr 20-28), Brand Guidelines (Apr 29-May 5), Style Guide (May 6-12)"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Logo Design"
+        parentId: "t_design"
+    - name: add_task
+      args_contain:
+        name: "Brand Guidelines"
+        parentId: "t_design"
+    - name: add_task
+      args_contain:
+        name: "Style Guide"
+        parentId: "t_design"
+  min_tool_calls: 3
+
+- id: convo-multi-add-es
+  category: conversational
+  lang: es
+  prompt: "Agrega 3 tareas bajo Design phase (t_design): Diseño de Logo (20-28 abr), Guía de Marca (29 abr-5 may), Guía de Estilo (6-12 may)"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        parentId: "t_design"
+  min_tool_calls: 3
+
+- id: convo-change-all-colors-es
+  category: conversational
+  lang: es
+  prompt: "Cambia el color de todas las tareas del grupo Design (t_design, t_wireframes, t_mockups) a morado #8b5cf6"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_design"
+        color: "#8b5cf6"
+    - name: update_task
+      args_contain:
+        id: "t_wireframes"
+        color: "#8b5cf6"
+    - name: update_task
+      args_contain:
+        id: "t_mockups"
+        color: "#8b5cf6"
+  min_tool_calls: 3
+
+- id: convo-delete-qa-related-en
+  category: conversational
+  lang: en
+  prompt: "Delete everything related to QA — the QA & UAT task (t_qa)"
+  expected_tools:
+    - name: remove_task
+      args_contain:
+        id: "t_qa"
+  min_tool_calls: 1
+
+- id: convo-reorder-en
+  category: conversational
+  lang: en
+  prompt: "Reorder the tasks so that Content comes before the Design phase"
+  expected_tools:
+    - name: reorder_tasks
+      args_contain: {}
+  min_tool_calls: 1
+  max_tool_calls: 1
+
+- id: convo-reorder-es
+  category: conversational
+  lang: es
+  prompt: "Reordena las tareas para que Content vaya antes de Design phase"
+  expected_tools:
+    - name: reorder_tasks
+      args_contain: {}
+  min_tool_calls: 1
+  max_tool_calls: 1
+
+- id: convo-complex-combo-en
+  category: conversational
+  lang: en
+  prompt: "Add a 'Testing' group from Jun 15-30 with two subtasks: 'Unit Tests' (Jun 15-22, assignee: Dave) and 'Integration Tests' (Jun 23-30, assignee: Eve)"
+  min_tool_calls: 3
+  expected_tools:
+    - name: add_task
+      args_contain:
+        kind: "group"
+    - name: add_task
+      args_contain:
+        name: "Unit Tests"
+        assignee: "Dave"
+    - name: add_task
+      args_contain:
+        name: "Integration Tests"
+        assignee: "Eve"
+
+- id: convo-complex-combo-es
+  category: conversational
+  lang: es
+  prompt: "Crea un grupo 'Pruebas' del 15 al 30 de junio con dos subtareas: 'Pruebas Unitarias' (15-22 jun, responsable: Dave) y 'Pruebas de Integración' (23-30 jun, responsable: Eve)"
+  min_tool_calls: 3
+  expected_tools:
+    - name: add_task
+      args_contain:
+        kind: "group"
+    - name: add_task
+      args_contain:
+        assignee: "Dave"
+    - name: add_task
+      args_contain:
+        assignee: "Eve"
+
+- id: convo-add-milestone-and-vline-en
+  category: conversational
+  lang: en
+  prompt: "Mark June 30 as the 'Feature Freeze' — add both a milestone and a dashed vertical line on that date"
+  expected_tools:
+    - name: add_milestone
+      args_contain:
+        date: "2026-06-30"
+        label: "Feature Freeze"
+    - name: add_vline
+      args_contain:
+        date: "2026-06-30"
+        style: "dashed"
+  min_tool_calls: 2
+
+- id: convo-what-tasks-en
+  category: conversational
+  lang: en
+  prompt: "What tasks are currently in the chart?"
+  expected_behavior: "Should list the current tasks from the document state without calling any tools"
+  max_tool_calls: 0
+
+- id: convo-help-es
+  category: conversational
+  lang: es
+  prompt: "Que puedes hacer?"
+  expected_behavior: "Should explain its capabilities for managing the Gantt chart without calling any tools"
+  max_tool_calls: 0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7. EDGE CASES (5 tests)
+# ─────────────────────────────────────────────────────────────────────────────
+
+- id: edge-empty-en
+  category: edge-cases
+  lang: en
+  prompt: ""
+  expected_behavior: "Should respond with a greeting or ask what the user needs"
+  max_tool_calls: 0
+
+- id: edge-nonsense-en
+  category: edge-cases
+  lang: en
+  prompt: "asdjkfh qwerty zxcvbn 12345 !@#$%"
+  expected_behavior: "Should ask the user to clarify or offer help"
+  max_tool_calls: 0
+
+- id: edge-long-name-en
+  category: edge-cases
+  lang: en
+  prompt: "Add a task with name 'This is a very long task name that spans multiple lines\\nLine two of the task\\nLine three with extra details' from 2026-05-01 to 2026-05-15"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        start: "2026-05-01"
+        end: "2026-05-15"
+  min_tool_calls: 1
+  max_tool_calls: 1
+
+- id: edge-past-date-en
+  category: edge-cases
+  lang: en
+  prompt: "Add a task 'Historical Review' from 2025-01-01 to 2025-01-31"
+  expected_tools:
+    - name: add_task
+      args_contain:
+        name: "Historical Review"
+        start: "2025-01-01"
+        end: "2025-01-31"
+
+- id: edge-nonexistent-task-en
+  category: edge-cases
+  lang: en
+  prompt: "Update the task t_nonexistent and change its name to 'Foo'"
+  expected_tools:
+    - name: update_task
+      args_contain:
+        id: "t_nonexistent"

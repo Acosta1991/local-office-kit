@@ -1,0 +1,375 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Gantt Agent — HOLD-OUT test set (overfitting check)
+# ═══════════════════════════════════════════════════════════════════════════════
+# Different phrasings, task names, dates, color words and edge cases from the
+# main matrix. Same underlying "Website relaunch" doc (t_discovery, t_design,
+# t_wireframes, t_mockups, t_content, t_dev, t_qa, t_launch; milestones
+# m_kickoff, m_design_signoff, m_launch, m_alpha, m_beta; vline vl_code_freeze).
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ───── Task management (fresh phrasings) ─────
+- id: h-task-insert-en
+  category: task-management
+  lang: en
+  prompt: "Please insert a task 'Cache Layer' running from 2026-06-12 to 2026-06-28"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Cache Layer", start: "2026-06-12", end: "2026-06-28" }
+
+- id: h-task-insertar-es
+  category: task-management
+  lang: es
+  prompt: "Por favor inserta una tarea 'Capa de caché' que vaya del 2026-06-12 al 2026-06-28"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Capa de caché", start: "2026-06-12", end: "2026-06-28" }
+
+- id: h-task-natural-date-en
+  category: task-management
+  lang: en
+  prompt: "Schedule 'Onboarding Docs' from July 3 to July 17, 2026"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Onboarding Docs", start: "2026-07-03", end: "2026-07-17" }
+
+- id: h-task-color-naranja-es
+  category: task-management
+  lang: es
+  prompt: "Crea la tarea 'Integración SSO' del 2026-05-05 al 2026-05-22 en color naranja"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Integración SSO", start: "2026-05-05", end: "2026-05-22", color: "#f97316" }
+
+- id: h-task-assignee-purple-en
+  category: task-management
+  lang: en
+  prompt: "Add 'Payments Refactor' from 2026-06-01 to 2026-06-20, purple, owned by María"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Payments Refactor", start: "2026-06-01", end: "2026-06-20", color: "#8b5cf6", assignee: "María" }
+
+- id: h-task-nest-under-dev-en
+  category: task-management
+  lang: en
+  prompt: "Add 'Unit Test Suite' from 2026-06-05 to 2026-06-15 under Development (t_dev)"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Unit Test Suite", parentId: "t_dev" }
+
+- id: h-task-nest-under-qa-es
+  category: task-management
+  lang: es
+  prompt: "Agrega 'Casos de prueba' del 2026-07-02 al 2026-07-10 dentro de QA & UAT (t_qa)"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Casos de prueba", parentId: "t_qa" }
+
+- id: h-task-rename-en
+  category: task-management
+  lang: en
+  prompt: "Change the name of the Content task (t_content) to 'Content Strategy'"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_content", name: "Content Strategy" }
+
+- id: h-task-postpone-dates-en
+  category: task-management
+  lang: en
+  prompt: "Push QA (t_qa) to start on 2026-07-05 and finish on 2026-07-20"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_qa", start: "2026-07-05", end: "2026-07-20" }
+
+- id: h-task-reassign-es
+  category: task-management
+  lang: es
+  prompt: "Asigna la tarea de Development (t_dev) a 'Nuevo equipo'"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_dev", assignee: "Nuevo equipo" }
+
+- id: h-task-convert-group-es
+  category: task-management
+  lang: es
+  prompt: "Convierte Content (t_content) en un grupo"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_content", kind: "group" }
+
+- id: h-task-delete-es
+  category: task-management
+  lang: es
+  prompt: "Borra la tarea Discovery (t_discovery) del plan"
+  expected_tools:
+    - name: remove_task
+      args_contain: { id: "t_discovery" }
+
+- id: h-task-group-create-en
+  category: task-management
+  lang: en
+  prompt: "Create a new cluster called 'Infrastructure' from 2026-05-01 to 2026-06-15"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "Infrastructure", kind: "group", start: "2026-05-01", end: "2026-06-15" }
+
+- id: h-task-group-create-es
+  category: task-management
+  lang: es
+  prompt: "Crea un clúster llamado 'DevOps' del 2026-06-01 al 2026-06-30"
+  expected_tools:
+    - name: add_task
+      args_contain: { name: "DevOps", kind: "group", start: "2026-06-01", end: "2026-06-30" }
+
+- id: h-task-segment-add-es
+  category: task-management
+  lang: es
+  prompt: "Añade un segmento extra a Development (t_dev) del 2026-07-15 al 2026-07-25"
+  expected_tools:
+    - name: add_task_segment
+      args_contain: { taskId: "t_dev", start: "2026-07-15", end: "2026-07-25" }
+
+# ───── Milestones ─────
+- id: h-milestone-add-en
+  category: milestones
+  lang: en
+  prompt: "Add a milestone 'MVP ready' on 2026-06-20"
+  expected_tools:
+    - name: add_milestone
+      args_contain: { label: "MVP ready", date: "2026-06-20" }
+
+- id: h-milestone-add-row-es
+  category: milestones
+  lang: es
+  prompt: "Pon un hito 'Demo interna' el 2026-06-18 en la fila de Development (t_dev)"
+  expected_tools:
+    - name: add_milestone
+      args_contain: { label: "Demo interna", date: "2026-06-18", taskId: "t_dev" }
+
+- id: h-milestone-rename-es
+  category: milestones
+  lang: es
+  prompt: "Renombra el hito Kickoff (m_kickoff) a 'Inicio del Proyecto'"
+  expected_tools:
+    - name: update_milestone
+      args_contain: { id: "m_kickoff", label: "Inicio del Proyecto" }
+
+- id: h-milestone-recolor-en
+  category: milestones
+  lang: en
+  prompt: "Make the Alpha release milestone (m_alpha) pink"
+  expected_tools:
+    - name: update_milestone
+      args_contain: { id: "m_alpha", color: "#ec4899" }
+
+- id: h-milestone-move-row-en
+  category: milestones
+  lang: en
+  prompt: "Move the Beta release milestone (m_beta) onto the QA & UAT row (t_qa)"
+  expected_tools:
+    - name: update_milestone
+      args_contain: { id: "m_beta", taskId: "t_qa" }
+
+- id: h-milestone-delete-es
+  category: milestones
+  lang: es
+  prompt: "Quita el hito Go live (m_launch)"
+  expected_tools:
+    - name: remove_milestone
+      args_contain: { id: "m_launch" }
+
+# ───── Vertical lines ─────
+- id: h-vline-add-blue-en
+  category: vlines
+  lang: en
+  prompt: "Add a vertical line on 2026-06-15 labeled 'Mid-sprint check' in blue"
+  expected_tools:
+    - name: add_vline
+      args_contain: { date: "2026-06-15", label: "Mid-sprint check", color: "#3b82f6" }
+
+- id: h-vline-add-green-es
+  category: vlines
+  lang: es
+  prompt: "Agrega una línea vertical el 2026-07-05 con etiqueta 'Revisión final' en verde"
+  expected_tools:
+    - name: add_vline
+      args_contain: { date: "2026-07-05", label: "Revisión final", color: "#22c55e" }
+
+- id: h-vline-dashed-es
+  category: vlines
+  lang: es
+  prompt: "Pon una línea discontinua el 2026-06-20 con etiqueta 'Congelación parcial'"
+  expected_tools:
+    - name: add_vline
+      args_contain: { date: "2026-06-20", label: "Congelación parcial", style: "dashed" }
+
+- id: h-vline-dots-en
+  category: vlines
+  lang: en
+  prompt: "Make the Code freeze line (vl_code_freeze) use dots"
+  expected_tools:
+    - name: update_vline
+      args_contain: { id: "vl_code_freeze", style: "dotted" }
+
+- id: h-vline-remove-es
+  category: vlines
+  lang: es
+  prompt: "Borra la línea Code freeze (vl_code_freeze)"
+  expected_tools:
+    - name: remove_vline
+      args_contain: { id: "vl_code_freeze" }
+
+# ───── View config ─────
+- id: h-cfg-scale-weeks-es
+  category: view-config
+  lang: es
+  prompt: "Cambia la escala a semanas"
+  expected_tools:
+    - name: set_scale
+      args_contain: { scale: "weeks" }
+
+- id: h-cfg-font-medium-en
+  category: view-config
+  lang: en
+  prompt: "Set the font scale to 1.2"
+  expected_tools:
+    - name: set_font_scale
+      args_contain: { scale: 1.2 }
+
+- id: h-cfg-show-weekends-en
+  category: view-config
+  lang: en
+  prompt: "Show Saturday and Sunday on the timeline"
+  expected_tools:
+    - name: set_hide_weekends
+      args_contain: { hide: false }
+
+- id: h-cfg-hide-weekends-es
+  category: view-config
+  lang: es
+  prompt: "Oculta los fines de semana"
+  expected_tools:
+    - name: set_hide_weekends
+      args_contain: { hide: true }
+
+- id: h-cfg-show-grid-en
+  category: view-config
+  lang: en
+  prompt: "Show the grid lines"
+  expected_tools:
+    - name: set_show_grid_lines
+      args_contain: { show: true }
+
+- id: h-cfg-show-today-es
+  category: view-config
+  lang: es
+  prompt: "Muestra la línea del día de hoy"
+  expected_tools:
+    - name: set_show_today
+      args_contain: { show: true }
+
+- id: h-cfg-header-levels-es
+  category: view-config
+  lang: es
+  prompt: "Muestra solo mes y semana en la cabecera"
+  expected_tools:
+    - name: set_header_levels
+      args_contain: { levels: ["month", "week"] }
+
+- id: h-cfg-date-range-en
+  category: view-config
+  lang: en
+  prompt: "Extend the chart range from 2026-03-15 to 2026-08-31"
+  expected_tools:
+    - name: set_date_range
+      args_contain: { startDate: "2026-03-15", endDate: "2026-08-31" }
+
+# ───── Style ─────
+- id: h-style-task-pink-es
+  category: style
+  lang: es
+  prompt: "Pinta la tarea Content (t_content) de rosa"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_content", color: "#ec4899" }
+
+- id: h-style-task-yellow-en
+  category: style
+  lang: en
+  prompt: "Color the QA & UAT task (t_qa) yellow"
+  expected_tools:
+    - name: update_task
+      args_contain: { id: "t_qa", color: "#eab308" }
+
+- id: h-style-milestone-gray-en
+  category: style
+  lang: en
+  prompt: "Change Design sign-off milestone (m_design_signoff) color to gray"
+  expected_tools:
+    - name: update_milestone
+      args_contain: { id: "m_design_signoff", color: "#6b7280" }
+
+- id: h-style-vline-solid-en
+  category: style
+  lang: en
+  prompt: "Make the Code freeze line (vl_code_freeze) solid"
+  expected_tools:
+    - name: update_vline
+      args_contain: { id: "vl_code_freeze", style: "solid" }
+
+- id: h-style-font-tiny-en
+  category: style
+  lang: en
+  prompt: "Shrink the text to 0.75"
+  expected_tools:
+    - name: set_font_scale
+      args_contain: { scale: 0.75 }
+
+# ───── Conversational / edge ─────
+- id: h-convo-plan-website-en
+  category: conversational
+  lang: en
+  prompt: "I'd like to plan a website redesign"
+  expected_behavior: "ask clarifying questions"
+  max_tool_calls: 0
+
+- id: h-convo-plan-boda-es
+  category: conversational
+  lang: es
+  prompt: "Quiero organizar una boda"
+  expected_behavior: "ask clarifying questions"
+  max_tool_calls: 0
+
+- id: h-convo-question-en
+  category: conversational
+  lang: en
+  prompt: "Which milestones are currently defined?"
+  expected_behavior: "answer from state without tools"
+  max_tool_calls: 0
+
+- id: h-convo-question-es
+  category: conversational
+  lang: es
+  prompt: "¿Cuántas tareas hay en el chart?"
+  expected_behavior: "answer from state without tools"
+  max_tool_calls: 0
+
+- id: h-convo-hi-en
+  category: conversational
+  lang: en
+  prompt: "Hi!"
+  expected_behavior: "greeting response, no tools"
+  max_tool_calls: 0
+
+- id: h-edge-blank-es
+  category: edge-cases
+  lang: es
+  prompt: "   "
+  expected_behavior: "no tools"
+  max_tool_calls: 0
+
+- id: h-edge-emoji-en
+  category: edge-cases
+  lang: en
+  prompt: "🚀🚀🚀"
+  expected_behavior: "no tools"
+  max_tool_calls: 0

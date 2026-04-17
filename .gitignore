@@ -1,0 +1,38 @@
+# Node
+node_modules/
+dist/
+.pnpm-store/
+*.log
+.DS_Store
+.env
+.env.local
+
+# Rust
+target/
+**/*.rs.bk
+
+# Frontend build output served by the runtime
+web/
+
+# Large prebuilt binaries (fetched by scripts/fetch-llm-backend.sh)
+bin/*/
+
+# GGUF model files (fetched by scripts/fetch-llm-backend.sh)
+models/*.gguf
+
+# User-generated data
+data/
+
+# Local config (user-specific)
+config.toml
+
+# Claude Code
+.claude/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Test results
+tests/auto-qa-results.json

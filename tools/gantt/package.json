@@ -1,0 +1,31 @@
+{
+  "name": "@lok/gantt",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@lok/chat-canvas": "workspace:*",
+    "@lok/core": "workspace:*",
+    "@lok/file-bridge": "workspace:*",
+    "@lok/llm-client": "workspace:*",
+    "pptxgenjs": "^4.0.1",
+    "zod": "^3.23.8",
+    "zustand": "^5.0.2"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "react": "^18.3.1",
+    "typescript": "^5.7.2"
+  }
+}
